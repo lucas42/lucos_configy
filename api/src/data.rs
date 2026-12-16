@@ -92,7 +92,7 @@ pub struct Host {
 	#[serde(default)]
 	pub is_storage_only: bool,         // skip this host from the backup source loop in lucos_backups
 	pub shell_flavour: Option<String>, // "gnu" (default) or "busybox"
-	pub backup_keep_latest: Option<u32>, // if set, lucos_backups keeps only the newest N dated instances of each backup stored on this host
+	pub backup_max_count: Option<u32>, // max copies lucos_backups retains of each individual backup stored on this host (not a host-wide total)
 	#[serde(default = "default_true")]
 	pub can_reach_external_services: bool, // whether this host can wget/curl from public HTTPS (e.g. GitHub codeload); defaults true
 	#[serde(default)]

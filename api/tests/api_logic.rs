@@ -71,7 +71,7 @@ host3:
   domain: h3.example.com
   ipv4: 1.1.1.3
   firewall_enforce: true
-  backup_keep_latest: 3
+  backup_max_count: 3
 ").unwrap();
 
 	let components_path = dir.path().join("components.yaml");
@@ -1014,7 +1014,7 @@ async fn test_hosts_get_firewall_enforce_true() {
 }
 
 #[tokio::test]
-async fn test_hosts_get_backup_keep_latest() {
+async fn test_hosts_get_backup_max_count() {
 	for (host, expected) in [("host1", serde_json::Value::Null), ("host3", serde_json::json!(3))] {
 		let response = app(create_mock_data().await)
 			.oneshot(Request::builder().uri(format!("/hosts/{host}")).body(Body::empty()).unwrap())
@@ -1024,12 +1024,12 @@ async fn test_hosts_get_backup_keep_latest() {
 		assert_eq!(response.status(), StatusCode::OK);
 		let body = response.into_body().collect().await.unwrap().to_bytes();
 		let body: serde_json::Value = serde_json::from_slice(&body).unwrap();
-		assert_eq!(body.as_object().unwrap().get("backup_keep_latest"), Some(&expected), "{host}");
+		assert_eq!(body.as_object().unwrap().get("backup_max_count"), Some(&expected), "{host}");
 	}
 }
 
 #[tokio::test]
-async fn test_all_turtle_contains_backup_keep_latest() {
+async fn test_all_turtle_contains_backup_max_count() {
 	let response = app(create_mock_data().await)
 		.oneshot(Request::builder().uri("/all").header("Accept", "text/turtle").body(Body::empty()).unwrap())
 		.await
@@ -1038,8 +1038,8 @@ async fn test_all_turtle_contains_backup_keep_latest() {
 	let body = response.into_body().collect().await.unwrap().to_bytes();
 	let body = std::str::from_utf8(&body).unwrap();
 
-	assert!(body.contains("configy:backupKeepLatest\n    a rdf:Property"));
-	assert_eq!(body.matches("configy:backupKeepLatest 3").count(), 1);
+	assert!(body.contains("configy:backupMaxCount\n    a rdf:Property"));
+	assert_eq!(body.matches("configy:backupMaxCount 3").count(), 1);
 }
 
 #[tokio::test]
