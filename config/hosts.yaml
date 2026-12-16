@@ -18,6 +18,7 @@ salvare:
     domain: salvare.s.l42.eu
     ipv6: 2a01:4b00:8598:5a00:f669:f6da:e174:624b
     ipv4_nat: 152.37.104.10
+    backup_max_count: 3  # small disk; longer history lives on avalon and xwing
     firewall_enforce: true
 virgon-express:
     domain: virgon-express.s.l42.eu

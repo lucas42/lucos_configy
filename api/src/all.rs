@@ -51,6 +51,7 @@ fn turtle_ontology() -> String {
 		("backupRoot", "Backup Root", "configy:Host", "xsd:string"),
 		("isStorageOnly", "Is Storage Only", "configy:Host", "xsd:boolean"),
 		("shellFlavour", "Shell Flavour", "configy:Host", "xsd:string"),
+		("backupMaxCount", "Backup Max Count", "configy:Host", "xsd:integer"),
 		("canReachExternalServices", "Can Reach External Services", "configy:Host", "xsd:boolean"),
 		("firewallEnforce", "Firewall Enforce", "configy:Host", "xsd:boolean"),
 		("recreateEffort", "Recreate Effort", "configy:Volume", "xsd:string"),
@@ -142,6 +143,9 @@ fn turtle_hosts(hosts: &[Host], base: &str) -> String {
 		}
 		if let Some(shell_flavour) = &host.shell_flavour {
 			out.push_str(&format!(" ;\n    configy:shellFlavour \"{}\"", escape_turtle_literal(shell_flavour)));
+		}
+		if let Some(max_count) = host.backup_max_count {
+			out.push_str(&format!(" ;\n    configy:backupMaxCount {max_count}"));
 		}
 		if !host.can_reach_external_services {
 			out.push_str(" ;\n    configy:canReachExternalServices false");

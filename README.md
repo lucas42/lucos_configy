@@ -112,6 +112,12 @@ lucos_mail:
 | `backup_strategy` | string (default: `full-snapshot`) | Backup mechanism `lucos_backups` uses for this volume: `full-snapshot` (daily full tar+scp) or `incremental` (rsync `--link-dest` hardlink-rotated snapshots, for large append-mostly media volumes). See ADR-0002 in `lucos_backups`. |
 | `pause_during_backup` | boolean (default: false) | When true, `lucos_backups` pauses the containers writing to this volume while it makes its fast local copy, so the copy is a single point in time rather than a smear across a live write. Set it on volumes mutated in place by a running writer (databases); leave it off for append-only media. Not supported with `backup_strategy: incremental`. See ADR-0002 in `lucos_backups`. |
 
+## Host fields
+
+| Field | Type | Description |
+|---|---|---|
+| `backup_max_count` | integer (optional) | Maximum number of dated copies `lucos_backups` retains of **each individual backup** (e.g. each volume) stored on this host. It is not a total for the host. Applies on top of the normal retention policy, so fewer copies may be kept. |
+
 ## Updating the data
 Edit YAML files in the `config` directory.
 Commit the change to the main branch and push to github.
