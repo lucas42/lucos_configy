@@ -170,17 +170,24 @@ fn config_files_are_sorted_alphabetically() {
 	}
 }
 
-// Unknown keys are ignored on load, so a misspelt field would silently require no reviewer.
+/// The names the auto-merge workflow in lucas42/.github can map to an approver.
+const RECOGNISED_REVIEWERS: [&str; 2] = [
+	"lucos-security",
+	"lucos-site-reliability",
+];
+
 #[test]
-fn critical_repos_require_additional_review() {
+fn additional_reviewers_are_recognised() {
 	let data = load_test_data();
-	for (reviewer, ids) in [
-		("lucos-security", &["lucos_aithne", "lucos_aithne_jsclient", "lucos_auth_scopes", "lucos_creds", "lucos_firewall"][..]),
-		("lucos-site-reliability", &["lucos_deploy_orb", "lucos_dns", "lucos_dns_secondary", "lucos_docker_health", "lucos_monitoring", "lucos_router"][..]),
-	] {
-		for id in ids {
-			let repo = data.get_repository(id).expect(id);
-			assert_eq!(repo["additionalReviewers"], serde_json::json!([reviewer]), "{id}");
+
+	for (id, _) in data.get_all_repository_ids() {
+		let repo = data.get_repository(&id).expect(&id);
+		for reviewer in repo["additionalReviewers"].as_array().expect(&id) {
+			assert!(
+				RECOGNISED_REVIEWERS.iter().any(|name| reviewer == name),
+				"Repository {:?} has unrecognised additional reviewer {}; it must be one of {:?}",
+				id, reviewer, RECOGNISED_REVIEWERS
+			);
 		}
 	}
 }

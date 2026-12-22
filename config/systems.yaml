@@ -24,6 +24,9 @@ lucos_campaigns:
         - avalon
     unsupervisedAgentCode: true
 lucos_configy:
+    additionalReviewers:
+        - lucos-security
+        - lucos-site-reliability
     domain: configy.l42.eu
     http_port: 8034
     hosts:
