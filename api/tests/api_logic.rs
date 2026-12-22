@@ -89,7 +89,7 @@ comp2: {{}}
 	writeln!(scripts_file, "
 script1:
   unsupervisedAgentCode: true
-  additionalReviewers: [lucos-architect]
+  additionalReviewers: [lucos-architect, lucos-security]
 script2: {{}}
 ").unwrap();
 
@@ -1120,7 +1120,7 @@ async fn test_repositories_additional_reviewers() {
 	for (id, expected) in [
 		("system1", serde_json::json!(["lucos-security"])),
 		("comp1", serde_json::json!(["lucos-site-reliability"])),
-		("script1", serde_json::json!(["lucos-architect"])),
+		("script1", serde_json::json!(["lucos-architect", "lucos-security"])),
 		("system2", serde_json::json!([])),
 		("comp2", serde_json::json!([])),
 		("script2", serde_json::json!([])),
@@ -1134,6 +1134,8 @@ async fn test_repositories_additional_reviewers() {
 async fn test_all_turtle_contains_additional_reviewers() {
 	let body = get_body("/all").await;
 	assert!(body.contains("configy:additionalReviewer\n    a rdf:Property"));
+	// Each reviewer of a multi-reviewer repo gets its own triple.
+	assert!(body.contains("configy:additionalReviewer \"lucos-architect\" ;\n    configy:additionalReviewer \"lucos-security\""));
 	for reviewer in ["lucos-security", "lucos-site-reliability", "lucos-architect"] {
 		assert!(body.contains(&format!("configy:additionalReviewer \"{reviewer}\"")), "{reviewer}");
 	}
