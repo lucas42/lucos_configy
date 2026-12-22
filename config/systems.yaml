@@ -1,4 +1,6 @@
 lucos_aithne:
+    additionalReviewers:
+        - lucos-security
     domain: aithne.l42.eu
     http_port: 8039
     hosts:
@@ -35,6 +37,8 @@ lucos_contacts_googlesync_import:
     hosts:
         - avalon
 lucos_creds:
+    additionalReviewers:
+        - lucos-security
     domain: creds.l42.eu
     http_port: 8031
     hosts:
@@ -42,7 +46,11 @@ lucos_creds:
     public_ports:
         - { port: 2202, protocol: tcp, purpose: "SSH endpoint for creds read/write" }
 lucos_deploy_orb:
+    additionalReviewers:
+        - lucos-site-reliability
 lucos_dns:
+    additionalReviewers:
+        - lucos-site-reliability
     domain: dns.l42.eu
     hosts:
         - avalon
@@ -50,6 +58,8 @@ lucos_dns:
         - { port: 53, protocol: tcp, purpose: "DNS (TCP fallback)" }
         - { port: 53, protocol: udp, purpose: "DNS (primary)" }
 lucos_dns_secondary:
+    additionalReviewers:
+        - lucos-site-reliability
     domain: dns2.l42.eu
     hosts:
         - xwing
@@ -57,6 +67,8 @@ lucos_dns_secondary:
         - { port: 53, protocol: tcp, purpose: "DNS (TCP fallback)" }
         - { port: 53, protocol: udp, purpose: "DNS (secondary)" }
 lucos_docker_health:
+    additionalReviewers:
+        - lucos-site-reliability
     unsupervisedAgentCode: true
     hosts:
         - avalon
@@ -74,6 +86,8 @@ lucos_eolas:
     hosts:
         - avalon
 lucos_firewall:
+    additionalReviewers:
+        - lucos-security
     hosts:
         - avalon
         - salvare
@@ -131,6 +145,8 @@ lucos_media_weightings:
     hosts:
         - avalon
 lucos_monitoring:
+    additionalReviewers:
+        - lucos-site-reliability
     domain: monitoring.l42.eu
     http_port: 8015
     hosts:
@@ -165,6 +181,8 @@ lucos_root:
     hosts:
         - avalon
 lucos_router:
+    additionalReviewers:
+        - lucos-site-reliability
     hosts:
         - avalon
         - xwing

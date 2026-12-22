@@ -18,6 +18,7 @@ async fn create_mock_data() -> Arc<Data> {
 	let mut systems_file = File::create(systems_path).unwrap();
 	writeln!(systems_file, "
 system1:
+  additionalReviewers: [lucos-security]
   domain: s1.example.com
   http_port: 80
   hosts: [host1]
@@ -79,6 +80,7 @@ host3:
 	writeln!(components_file, "
 comp1:
   unsupervisedAgentCode: true
+  additionalReviewers: [lucos-site-reliability]
 comp2: {{}}
 ").unwrap();
 
@@ -87,6 +89,7 @@ comp2: {{}}
 	writeln!(scripts_file, "
 script1:
   unsupervisedAgentCode: true
+  additionalReviewers: [lucos-architect, lucos-security]
 script2: {{}}
 ").unwrap();
 
@@ -1100,4 +1103,40 @@ async fn test_all_turtle_contains_firewall_enforce_data() {
 	// host3 has firewall_enforce: true — should appear in turtle output
 	assert!(body.contains("configy:firewallEnforce true"),
 		"Turtle output should include firewallEnforce true for host3");
+}
+
+async fn get_body(uri: &str) -> String {
+	let response = app(create_mock_data().await)
+		.oneshot(Request::builder().uri(uri).header("Accept", if uri == "/all" { "text/turtle" } else { "application/json" }).body(Body::empty()).unwrap())
+		.await
+		.unwrap();
+	assert_eq!(response.status(), StatusCode::OK);
+	let body = response.into_body().collect().await.unwrap().to_bytes();
+	String::from_utf8(body.to_vec()).unwrap()
+}
+
+#[tokio::test]
+async fn test_repositories_additional_reviewers() {
+	for (id, expected) in [
+		("system1", serde_json::json!(["lucos-security"])),
+		("comp1", serde_json::json!(["lucos-site-reliability"])),
+		("script1", serde_json::json!(["lucos-architect", "lucos-security"])),
+		("system2", serde_json::json!([])),
+		("comp2", serde_json::json!([])),
+		("script2", serde_json::json!([])),
+	] {
+		let body: serde_json::Value = serde_json::from_str(&get_body(&format!("/repositories/{id}")).await).unwrap();
+		assert_eq!(body["additionalReviewers"], expected, "{id}");
+	}
+}
+
+#[tokio::test]
+async fn test_all_turtle_contains_additional_reviewers() {
+	let body = get_body("/all").await;
+	assert!(body.contains("configy:additionalReviewer\n    a rdf:Property"));
+	// Each reviewer of a multi-reviewer repo gets its own triple.
+	assert!(body.contains("configy:additionalReviewer \"lucos-architect\" ;\n    configy:additionalReviewer \"lucos-security\""));
+	for reviewer in ["lucos-security", "lucos-site-reliability", "lucos-architect"] {
+		assert!(body.contains(&format!("configy:additionalReviewer \"{reviewer}\"")), "{reviewer}");
+	}
 }

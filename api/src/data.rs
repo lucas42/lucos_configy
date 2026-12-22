@@ -49,6 +49,9 @@ pub struct System {
 	pub hosts: Vec<String>,
 	#[serde(rename = "unsupervisedAgentCode", default)]
 	pub unsupervised_agent_code: bool,
+	/// Semantic names of extra reviewers every PR on this repo requires (lucos ADR-0013).
+	#[serde(rename = "additionalReviewers", default)]
+	pub additional_reviewers: Vec<String>,
 	/// Ports that are publicly reachable on this system's host.
 	/// Used by lucos_firewall to generate iptables rules.
 	#[serde(default)]
@@ -104,6 +107,9 @@ pub struct Component {
 	pub id: Option<String>, // This is optional because the raw yaml specifies it as than key, rather than as an attribute
 	#[serde(rename = "unsupervisedAgentCode", default)]
 	pub unsupervised_agent_code: bool,
+	/// Semantic names of extra reviewers every PR on this repo requires (lucos ADR-0013).
+	#[serde(rename = "additionalReviewers", default)]
+	pub additional_reviewers: Vec<String>,
 }
 
 #[derive(Serialize, Deserialize, Clone)]
@@ -111,6 +117,9 @@ pub struct Script {
 	pub id: Option<String>, // This is optional because the raw yaml specifies it as than key, rather than as an attribute
 	#[serde(rename = "unsupervisedAgentCode", default)]
 	pub unsupervised_agent_code: bool,
+	/// Semantic names of extra reviewers every PR on this repo requires (lucos ADR-0013).
+	#[serde(rename = "additionalReviewers", default)]
+	pub additional_reviewers: Vec<String>,
 }
 
 // The format of data to expose publically

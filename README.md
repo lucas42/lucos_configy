@@ -77,6 +77,7 @@ When testing consumers, exercise them against the live configy API or a fixture 
 | `http_port` | integer (optional) | Internal port on which this system serves HTTP traffic (router backend). |
 | `hosts` | list of strings | Host(s) this system runs on. |
 | `unsupervisedAgentCode` | boolean (default: false) | Whether this system's code may be changed by AI agents without human review. |
+| `additionalReviewers` | list of strings (default: []) | Extra reviewers every PR on this repo requires, as persona names (e.g. `lucos-security`), not GitHub logins. Also available on components and scripts. |
 | `public_ports` | list of port entries (default: []) | Ports that are publicly reachable on this system's host(s). Used by `lucos_firewall` to generate iptables rules. See below. |
 
 ### `public_ports` entries
