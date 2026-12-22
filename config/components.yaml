@@ -2,6 +2,8 @@
   unsupervisedAgentCode: true
 lucos_aithne_jsclient:
   unsupervisedAgentCode: true
+  additionalReviewers:
+    - lucos-security
 lucos_auth_scopes:
   unsupervisedAgentCode: false
 lucos_loganne_pythonclient:

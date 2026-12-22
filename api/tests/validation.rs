@@ -169,3 +169,13 @@ fn config_files_are_sorted_alphabetically() {
 		);
 	}
 }
+
+// Unknown keys are ignored on load, so a misspelt field would silently require no reviewer.
+#[test]
+fn security_critical_repos_require_security_review() {
+	let data = load_test_data();
+	for id in ["lucos_aithne", "lucos_aithne_jsclient", "lucos_creds", "lucos_firewall"] {
+		let repo = data.get_repository(id).expect(id);
+		assert_eq!(repo["additionalReviewers"], serde_json::json!(["lucos-security"]), "{id}");
+	}
+}
