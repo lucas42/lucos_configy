@@ -43,6 +43,7 @@ fn turtle_ontology() -> String {
 		("httpPort", "HTTP Port", "configy:System", "xsd:integer"),
 		("hostedOn", "Hosted On", "configy:System", "configy:Host"),
 		("unsupervisedAgentCode", "Unsupervised Agent Code", "configy:System", "xsd:boolean"),
+		("additionalReviewer", "Additional Reviewer", "configy:System", "xsd:string"),
 		("ipv4", "IPv4 Address", "configy:Host", "xsd:string"),
 		("ipv6", "IPv6 Address", "configy:Host", "xsd:string"),
 		("ipv4Nat", "IPv4 NAT Address", "configy:Host", "xsd:string"),
@@ -91,6 +92,9 @@ fn turtle_systems(systems: &[System], base: &str) -> String {
 		}
 		if system.unsupervised_agent_code {
 			out.push_str(" ;\n    configy:unsupervisedAgentCode true");
+		}
+		for reviewer in &system.additional_reviewers {
+			out.push_str(&format!(" ;\n    configy:additionalReviewer \"{}\"", escape_turtle_literal(reviewer)));
 		}
 		for port in &system.public_ports {
 			let protocol_str = match port.protocol {
@@ -198,6 +202,9 @@ fn turtle_components(components: &[Component], base: &str) -> String {
 		if component.unsupervised_agent_code {
 			out.push_str(" ;\n    configy:unsupervisedAgentCode true");
 		}
+		for reviewer in &component.additional_reviewers {
+			out.push_str(&format!(" ;\n    configy:additionalReviewer \"{}\"", escape_turtle_literal(reviewer)));
+		}
 		out.push_str(" .\n");
 	}
 	out
@@ -213,6 +220,9 @@ fn turtle_scripts(scripts: &[Script], base: &str) -> String {
 		out.push_str(&format!("\n<{base}/scripts#{id}>\n    a configy:Script ;\n    skos:prefLabel \"{}\"", escape_turtle_literal(id)));
 		if script.unsupervised_agent_code {
 			out.push_str(" ;\n    configy:unsupervisedAgentCode true");
+		}
+		for reviewer in &script.additional_reviewers {
+			out.push_str(&format!(" ;\n    configy:additionalReviewer \"{}\"", escape_turtle_literal(reviewer)));
 		}
 		out.push_str(" .\n");
 	}

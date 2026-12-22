@@ -1,4 +1,6 @@
 lucos_aithne:
+    additionalReviewers:
+        - lucos-security
     domain: aithne.l42.eu
     http_port: 8039
     hosts:
@@ -35,6 +37,8 @@ lucos_contacts_googlesync_import:
     hosts:
         - avalon
 lucos_creds:
+    additionalReviewers:
+        - lucos-security
     domain: creds.l42.eu
     http_port: 8031
     hosts:
@@ -74,6 +78,8 @@ lucos_eolas:
     hosts:
         - avalon
 lucos_firewall:
+    additionalReviewers:
+        - lucos-security
     hosts:
         - avalon
         - salvare
