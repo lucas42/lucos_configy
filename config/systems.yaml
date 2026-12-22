@@ -154,6 +154,7 @@ lucos_monitoring:
     http_port: 8015
     hosts:
         - avalon
+    unsupervisedAgentCode: true
 lucos_notes:
     domain: notes.l42.eu
     http_port: 8004
