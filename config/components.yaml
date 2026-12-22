@@ -1,5 +1,8 @@
 .github:
   unsupervisedAgentCode: true
+  additionalReviewers:
+    - lucos-security
+    - lucos-site-reliability
 lucos_aithne_jsclient:
   unsupervisedAgentCode: true
   additionalReviewers:
