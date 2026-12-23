@@ -8,7 +8,7 @@ COPY Cargo.toml ./
 COPY src ./src
 RUN cargo build --release
 
-FROM alpine:3.25
+FROM alpine:3.25.1
 ARG VERSION
 ENV VERSION=$VERSION
 
