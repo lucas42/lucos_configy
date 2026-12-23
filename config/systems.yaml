@@ -13,6 +13,8 @@ lucos_arachne:
         - avalon
     unsupervisedAgentCode: true
 lucos_backups:
+    additionalReviewers:
+        - lucos-site-reliability
     domain: backups.l42.eu
     http_port: 8027
     hosts:
