@@ -1,0 +1,33 @@
+# Routed domains which aren't a system's HTTP backend. System domains belong in systems.yaml.
+boat.rowanblaney.co.uk:
+    mode: redirect
+    host: avalon
+    target: https://mail.google.com/a/rowanblaney.co.uk
+cal.lukeblaney.co.uk:
+    mode: redirect
+    host: avalon
+    target: http://www.google.com/calendar/hosted/lukeblaney.co.uk
+cal.rowanblaney.co.uk:
+    mode: redirect
+    host: avalon
+    target: https://www.google.com/calendar/hosted/rowanblaney.co.uk
+docs.lukeblaney.co.uk:
+    mode: redirect
+    host: avalon
+    target: http://drive.google.com/a/lukeblaney.co.uk
+mail.lukeblaney.co.uk:
+    mode: redirect
+    host: avalon
+    target: http://mail.google.com/a/lukeblaney.co.uk
+nas.l42.eu:
+    mode: proxy
+    host: xwing
+    target: https://192.168.8.143
+tfluke.uk:
+    mode: proxy
+    host: avalon
+    target: https://lucas42.github.io
+www.tfluke.uk:
+    mode: proxy
+    host: avalon
+    target: https://lucas42.github.io

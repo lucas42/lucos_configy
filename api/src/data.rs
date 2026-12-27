@@ -122,6 +122,33 @@ pub struct Script {
 	pub additional_reviewers: Vec<String>,
 }
 
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum DomainMode {
+	System,
+	Proxy,
+	Redirect,
+}
+
+/// An entry in domains.yaml: a routed domain which isn't a system's HTTP backend.
+#[derive(Deserialize)]
+struct DomainEntry {
+	mode: DomainMode,
+	host: String,
+	target: Option<String>,
+}
+
+/// A routed domain, whether it comes from systems.yaml or domains.yaml.
+#[derive(Serialize, Clone)]
+pub struct Domain {
+	pub domain: String,
+	pub mode: DomainMode,
+	pub host: Option<String>,
+	pub target: Option<String>, // Only for proxy and redirect modes
+	pub system: Option<String>, // Only for system mode
+	pub http_port: Option<u16>, // Only for system mode
+}
+
 // The format of data to expose publically
 pub struct Data {
 	systems: Vec<System>,
@@ -129,6 +156,7 @@ pub struct Data {
 	hosts: Vec<Host>,
 	components: Vec<Component>,
 	scripts: Vec<Script>,
+	non_system_domains: Vec<Domain>,
 }
 
 
@@ -140,6 +168,7 @@ impl Data {
 			hosts: vec![],
 			components: vec![],
 			scripts: vec![],
+			non_system_domains: vec![],
 		};
 		let systems_file = std::fs::File::open(path.as_ref().join("systems.yaml"))?;
 		let mut raw_systems: HashMap<String, System> = serde_yaml_ng::from_reader(systems_file)?;
@@ -180,6 +209,20 @@ impl Data {
 			data.scripts.push(script.clone());
 		}
 		data.scripts.sort_by(|d1, d2| d1.id.cmp(&d2.id));
+
+		let domains_file = std::fs::File::open(path.as_ref().join("domains.yaml"))?;
+		let raw_domains: HashMap<String, DomainEntry> = serde_yaml_ng::from_reader(domains_file)?;
+		for (domain, entry) in raw_domains {
+			data.non_system_domains.push(Domain {
+				domain,
+				mode: entry.mode,
+				host: Some(entry.host),
+				target: entry.target,
+				system: None,
+				http_port: None,
+			});
+		}
+		data.non_system_domains.sort_by(|d1, d2| d1.domain.cmp(&d2.domain));
 
 		Ok(data)
 	}
@@ -235,6 +278,27 @@ impl Data {
 	}
 	pub fn get_scripts(&self) -> Vec<Script> {
 		self.scripts.clone()
+	}
+
+	/// The domains declared in domains.yaml only.
+	pub fn get_non_system_domains(&self) -> Vec<Domain> {
+		self.non_system_domains.clone()
+	}
+	/// Every routed domain: those of systems, plus those in domains.yaml.
+	pub fn get_domains(&self) -> Vec<Domain> {
+		let system_domains = self.systems.iter().filter_map(|system| {
+			Some(Domain {
+				domain: system.domain.clone()?,
+				mode: DomainMode::System,
+				host: system.hosts.first().cloned(), // Validation limits systems with a domain to one host
+				target: None,
+				system: system.id.clone(),
+				http_port: system.http_port,
+			})
+		});
+		let mut domains: Vec<Domain> = system_domains.chain(self.get_non_system_domains()).collect();
+		domains.sort_by(|d1, d2| d1.domain.cmp(&d2.domain));
+		domains
 	}
 
 	/// Look up a repository by id across systems, components, and scripts.

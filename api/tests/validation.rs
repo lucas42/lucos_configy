@@ -1,4 +1,4 @@
-use lucos_configy_api::data::Data;
+use lucos_configy_api::data::{Data, DomainMode};
 use std::path::{Path, PathBuf};
 use serde_yaml_ng::Value;
 
@@ -142,7 +142,7 @@ fn pause_during_backup_is_not_combined_with_incremental() {
 
 #[test]
 fn config_files_are_sorted_alphabetically() {
-	let config_files = ["systems.yaml", "volumes.yaml", "hosts.yaml", "components.yaml", "scripts.yaml"];
+	let config_files = ["systems.yaml", "volumes.yaml", "hosts.yaml", "components.yaml", "scripts.yaml", "domains.yaml"];
 
 	for filename in &config_files {
 		let file_path = config_dir().join(filename);
@@ -188,6 +188,48 @@ fn additional_reviewers_are_recognised() {
 				"Repository {:?} has unrecognised additional reviewer {}; it must be one of {:?}",
 				id, reviewer, RECOGNISED_REVIEWERS
 			);
+		}
+	}
+}
+
+/// Two entries for one domain would give the router conflicting server blocks.
+#[test]
+fn domains_are_unique_across_systems_and_domains_files() {
+	let mut seen = std::collections::HashSet::new();
+	for entry in load_test_data().get_domains() {
+		assert!(
+			seen.insert(entry.domain.to_ascii_lowercase()),
+			"Domain {:?} is declared more than once across systems.yaml and domains.yaml",
+			entry.domain
+		);
+	}
+}
+
+#[test]
+fn domains_file_entries_have_an_absolute_target() {
+	for entry in load_test_data().get_non_system_domains() {
+		assert!(
+			entry.mode != DomainMode::System,
+			"Domain {:?} has mode system; system domains belong in systems.yaml",
+			entry.domain
+		);
+		let target = entry.target.as_deref().unwrap_or_default();
+		let authority = target.strip_prefix("https://").or_else(|| target.strip_prefix("http://"));
+		assert!(
+			authority.is_some_and(|rest| !rest.is_empty() && !rest.starts_with('/')) && !target.contains(char::is_whitespace),
+			"Domain {:?} needs a target which is an absolute http(s) URL, got {:?}",
+			entry.domain, entry.target
+		);
+	}
+}
+
+#[test]
+fn domain_hosts_exist() {
+	let data = load_test_data();
+	let hosts: Vec<String> = data.get_hosts().into_iter().filter_map(|host| host.id).collect();
+	for entry in data.get_domains() {
+		if let Some(host) = &entry.host {
+			assert!(hosts.contains(host), "Domain {:?} has unknown host {:?}", entry.domain, host);
 		}
 	}
 }

@@ -26,6 +26,10 @@ pub fn app(arc_data: Arc<crate::data::Data>) -> Router {
 		.route("/components{*_subpath}", get(Redirect::temporary("/components")))
 		.route("/scripts", get(crate::scripts::all))
 		.route("/scripts{*_subpath}", get(Redirect::temporary("/scripts")))
+		.route("/domains", get(crate::domains::all))
+		.route("/domains/subdomain/{root_domain}", get(crate::domains::subdomain))
+		.route("/domains/host/{host}", get(crate::domains::host))
+		.route("/domains{*_subpath}", get(Redirect::temporary("/domains")))
 		.route("/repositories/{id}", get(crate::repositories::get))
 		.with_state(arc_data)
 }

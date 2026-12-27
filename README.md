@@ -16,6 +16,9 @@ Configuration Management System for the LucOS ecosystem
 * `/hosts/http` - Lists hosts which serve http.
 * `/components` - Lists all components.
 * `/scripts` - Lists all scripts.
+* `/domains` - Lists every routed domain: those of systems, plus those in `config/domains.yaml`.
+* `/domains/host/{host}` - Lists domains served by the given {host}.
+* `/domains/subdomain/{root_domain}` - Lists {root_domain} and domains under it, with a computed `subdomain` field.
 * `/repositories/{id}` - Returns a single repository (system, component, or script) by its id. Searches across all three types and includes a `type` field (`"system"`, `"component"`, or `"script"`) in the response. Returns 404 if no repository with the given id is found. Note: this endpoint does not support CSV format (returns JSON or YAML only).
 
 ### Available formats
@@ -101,6 +104,19 @@ lucos_mail:
         - { port: 25, protocol: tcp, purpose: "SMTP inbound" }
         - { port: 587, protocol: tcp, purpose: "SMTP submission" }
 ```
+
+## Domain fields
+
+Every record from the `/domains` endpoints has these fields. `config/domains.yaml` is keyed by domain and holds only domains which aren't a system's `domain`; each entry there sets `mode`, `host` and `target`.
+
+| Field | Type | Description |
+|---|---|---|
+| `domain` | string | The domain name. |
+| `mode` | string: `system`, `proxy` or `redirect` | How the domain is served. |
+| `host` | string | The host which serves the domain (`null` for a system with no `hosts`). |
+| `target` | string | Absolute URL to proxy or redirect to (`null` for `system`). |
+| `system` | string | The owning system's id (`null` unless `system`). |
+| `http_port` | integer | The system's HTTP port (`null` unless `system`, and for systems without one). |
 
 ## Volume fields
 
