@@ -8,7 +8,7 @@ use axum::{
 use std::str::FromStr;
 use mime::Mime;
 use crate::conneg::negotiate;
-use crate::data::{Data, System, Host, Volume, Component, Script};
+use crate::data::{Data, System, Host, Volume, Component, Script, Domain, DomainMode};
 
 fn escape_turtle_literal(s: &str) -> String {
 	s.replace('\\', "\\\\").replace('"', "\\\"").replace('\n', "\\n").replace('\r', "\\r")
@@ -30,6 +30,7 @@ fn turtle_ontology() -> String {
 		("Component", "Component"),
 		("Script", "Script"),
 		("PublicPort", "Public Port"),
+		("Domain", "Domain"),
 	] {
 		out.push_str(&format!(
 			"\nconfigy:{class}\n    a owl:Class ;\n    skos:prefLabel \"{label}\" ;\n    eolas:hasCategory eolas:Technological .\n"
@@ -64,6 +65,9 @@ fn turtle_ontology() -> String {
 		("portNumber", "Port Number", "configy:PublicPort", "xsd:integer"),
 		("portProtocol", "Port Protocol", "configy:PublicPort", "xsd:string"),
 		("portPurpose", "Port Purpose", "configy:PublicPort", "xsd:string"),
+		("routeMode", "Route Mode", "configy:Domain", "xsd:string"),
+		("routeTarget", "Route Target", "configy:Domain", "xsd:string"),
+		("servedFrom", "Served From", "configy:Domain", "configy:Host"),
 	] {
 		out.push_str(&format!(
 			"\nconfigy:{pred}\n    a rdf:Property ;\n    rdfs:label \"{label}\" ;\n    rdfs:domain {domain} ;\n    rdfs:range {range} .\n"
@@ -229,6 +233,29 @@ fn turtle_scripts(scripts: &[Script], base: &str) -> String {
 	out
 }
 
+/// Only for domains.yaml entries: system domains are already described on their System.
+fn turtle_domains(domains: &[Domain], base: &str) -> String {
+	let mut out = String::new();
+	for entry in domains {
+		let domain = &entry.domain;
+		let mode = match entry.mode {
+			DomainMode::System => "system",
+			DomainMode::Proxy => "proxy",
+			DomainMode::Redirect => "redirect",
+		};
+		out.push_str(&format!("\n<{base}/domains#{domain}>\n    a configy:Domain ;\n    skos:prefLabel \"{}\"", escape_turtle_literal(domain)));
+		out.push_str(&format!(" ;\n    configy:routeMode \"{mode}\""));
+		if let Some(target) = &entry.target {
+			out.push_str(&format!(" ;\n    configy:routeTarget \"{}\"", escape_turtle_literal(target)));
+		}
+		if let Some(host) = &entry.host {
+			out.push_str(&format!(" ;\n    configy:servedFrom <{base}/hosts#{host}>"));
+		}
+		out.push_str(" .\n");
+	}
+	out
+}
+
 pub fn to_turtle(data: &Data, base: &str) -> String {
 	let mut out = String::new();
 	out.push_str("@prefix rdf: <http://www.w3.org/1999/02/22-rdf-syntax-ns#> .\n");
@@ -257,6 +284,9 @@ pub fn to_turtle(data: &Data, base: &str) -> String {
 
 	out.push_str("\n# Scripts\n");
 	out.push_str(&turtle_scripts(&data.get_scripts(), base));
+
+	out.push_str("\n# Domains\n");
+	out.push_str(&turtle_domains(&data.get_non_system_domains(), base));
 
 	out
 }
@@ -288,6 +318,7 @@ pub async fn all(
 		"volumes": data.get_volumes(),
 		"components": data.get_components(),
 		"scripts": data.get_scripts(),
+		"domains": data.get_domains(),
 	});
 	axum::Json(combined).into_response()
 }

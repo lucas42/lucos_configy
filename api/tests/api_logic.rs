@@ -93,6 +93,19 @@ script1:
 script2: {{}}
 ").unwrap();
 
+	let domains_path = dir.path().join("domains.yaml");
+	let mut domains_file = File::create(domains_path).unwrap();
+	writeln!(domains_file, "
+example.com:
+  mode: proxy
+  host: host1
+  target: https://origin.example.net
+old.example.com:
+  mode: redirect
+  host: host2
+  target: https://new.example.net/path
+").unwrap();
+
 	let data = Data::from_dir(dir.path()).unwrap();
 	Arc::new(data)
 }
@@ -1139,4 +1152,54 @@ async fn test_all_turtle_contains_additional_reviewers() {
 	for reviewer in ["lucos-security", "lucos-site-reliability", "lucos-architect"] {
 		assert!(body.contains(&format!("configy:additionalReviewer \"{reviewer}\"")), "{reviewer}");
 	}
+}
+
+#[tokio::test]
+async fn test_domains_is_union_of_systems_and_domains_file() {
+	let body: serde_json::Value = serde_json::from_str(&get_body("/domains").await).unwrap();
+	let domains: Vec<&str> = body.as_array().unwrap().iter().map(|d| d["domain"].as_str().unwrap()).collect();
+	assert_eq!(domains, ["example.com", "old.example.com", "s1.example.com", "s2.test.com", "s3.other.net"]);
+	assert_eq!(body[0], serde_json::json!({
+		"domain": "example.com", "mode": "proxy", "host": "host1",
+		"target": "https://origin.example.net", "system": null, "http_port": null,
+	}));
+	assert_eq!(body[2], serde_json::json!({
+		"domain": "s1.example.com", "mode": "system", "host": "host1",
+		"target": null, "system": "system1", "http_port": 80,
+	}));
+}
+
+#[tokio::test]
+async fn test_domains_host_csv() {
+	let response = app(create_mock_data().await)
+		.oneshot(Request::builder().uri("/domains/host/host2?fields=domain,mode,target,http_port").header("Accept", "text/csv;header=absent").body(Body::empty()).unwrap())
+		.await
+		.unwrap();
+	let body = response.into_body().collect().await.unwrap().to_bytes();
+	// system2 has two hosts in the mock data, so only its first counts
+	assert_eq!(body, "old.example.com,redirect,https://new.example.net/path,null\ns3.other.net,system,null,null\n");
+}
+
+#[tokio::test]
+async fn test_domains_subdomain() {
+	let body: serde_json::Value = serde_json::from_str(&get_body("/domains/subdomain/example.com?fields=domain,subdomain").await).unwrap();
+	assert_eq!(body, serde_json::json!([
+		{"domain": "example.com", "subdomain": null},
+		{"domain": "old.example.com", "subdomain": "old"},
+		{"domain": "s1.example.com", "subdomain": "s1"},
+	]));
+
+	// Matches whole labels only
+	let body: serde_json::Value = serde_json::from_str(&get_body("/domains/subdomain/ample.com").await).unwrap();
+	assert_eq!(body, serde_json::json!([]));
+}
+
+#[tokio::test]
+async fn test_all_turtle_contains_domains() {
+	let body = get_body("/all").await;
+	assert!(body.contains("configy:Domain\n    a owl:Class"));
+	assert!(body.contains("/domains#old.example.com>\n    a configy:Domain"));
+	assert!(body.contains("configy:routeTarget \"https://new.example.net/path\""));
+	// System domains are only described on their System
+	assert!(!body.contains("/domains#s1.example.com"));
 }
