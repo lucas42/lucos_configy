@@ -61,6 +61,13 @@ lucos_eolas_db_data:
     description: Personally curated knowledge graph, including concepts like people, places & events
     recreate_effort: huge
     pause_during_backup: true
+lucos_images_db:
+    description: SQLite database of images and their provenance
+    recreate_effort: considerable
+    pause_during_backup: true
+lucos_images_files:
+    description: Original image files, and the web versions made from them
+    recreate_effort: considerable
 lucos_locations_config:
     description: Configuration for OwnTracks Recorder
     recreate_effort: automatic
