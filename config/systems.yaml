@@ -97,6 +97,12 @@ lucos_firewall:
         - avalon
         - salvare
         - xwing
+lucos_images:
+    domain: images.l42.eu
+    http_port: 8042
+    hosts:
+        - avalon
+    unsupervisedAgentCode: true
 lucos_locations:
     domain: locations.l42.eu
     http_port: 8028
