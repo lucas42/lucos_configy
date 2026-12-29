@@ -129,6 +129,10 @@ lucos_repos_data:
     description: SQLite database for lucos_repos convention auditor
     recreate_effort: automatic
     pause_during_backup: true
+lucos_router_accesslogs:
+    description: Router access logs, kept for 90 days to check for misuse of routes. Contains personal data in query strings
+    recreate_effort: automatic
+    skip_backup: true
 lucos_router_generatedconfig:
     description: Routing configuration
     recreate_effort: automatic
